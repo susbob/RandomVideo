@@ -1,0 +1,138 @@
+<Window x:Class="VideoCompressor.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fit to Discord — Video Compressor" MinWidth="1000" MinHeight="680"
+        Width="{Binding WindowWidth}" Height="{Binding WindowHeight}"
+        AllowDrop="True" DragOver="Window_DragOver" Drop="Window_Drop"
+        Closing="Window_Closing">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="Fit to Discord" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock Text="Choose an upload limit, review the calculated quality plan, then create a validated H.264/AAC MP4." Foreground="#555" />
+        </StackPanel>
+
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                <Button Content="Add Videos" Command="{Binding AddFilesCommand}" />
+                <Button Content="Add Folder" Command="{Binding AddFolderCommand}" />
+                <Button Content="Remove Selected" Command="{Binding RemoveSelectedCommand}" />
+                <Button Content="Retry Selected" Command="{Binding RetrySelectedCommand}" />
+                <Button Content="Open Output" Command="{Binding OpenOutputCommand}" />
+                <Button Content="Clear Finished" Command="{Binding ClearFinishedCommand}" />
+                <Button Content="Clear Queue" Command="{Binding ClearQueueCommand}" />
+            </StackPanel>
+            <Grid Grid.Row="1" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Upload limit:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding UploadTargets}" SelectedItem="{Binding SelectedUploadTarget}" />
+                <TextBlock Grid.Column="2" Text="Custom MB:" VerticalAlignment="Center" Margin="14,0,8,0" />
+                <TextBox Grid.Column="3" Text="{Binding CustomUploadLimitText, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IsCustomTarget}" ToolTip="{Binding CustomLimitValidationMessage}" />
+                <TextBlock Grid.Column="4" Text="Output:" VerticalAlignment="Center" Margin="14,0,8,0" />
+                <TextBox Grid.Column="5" Text="{Binding OutputDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Grid.Column="6" Content="Browse…" Command="{Binding ChooseOutputDirectoryCommand}" Margin="8,0,0,0" />
+            </Grid>
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="FFmpeg folder (optional):" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox Grid.Column="1" Text="{Binding CustomFFmpegDirectory, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Grid.Column="2" Content="Browse…" Command="{Binding ChooseFFmpegDirectoryCommand}" Margin="8,0" />
+                <CheckBox Grid.Column="3" Content="Recompress files that already fit" IsChecked="{Binding RecompressAlreadyCompatible}" VerticalAlignment="Center" Margin="10,0" />
+                <StackPanel Grid.Column="4" Orientation="Horizontal">
+                    <Button Content="Start Compression" Command="{Binding StartQueueCommand}" />
+                    <Button Content="Cancel" Command="{Binding CancelCurrentCommand}" Margin="0" />
+                </StackPanel>
+            </Grid>
+            <TextBlock Grid.Row="3" Text="{Binding CustomLimitValidationMessage}" Foreground="#B00020"
+                       Margin="306,5,0,0" TextWrapping="Wrap" />
+        </Grid>
+
+        <Border DockPanel.Dock="Top" BorderBrush="#C7D4E8" Background="#F5F8FC" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
+            <Grid DataContext="{Binding SelectedJob}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <WrapPanel>
+                    <TextBlock Text="Compression category: " FontWeight="SemiBold" /><TextBlock Text="{Binding Category}" Margin="0,0,22,0" />
+                    <TextBlock Text="Selected limit: " FontWeight="SemiBold" /><TextBlock Text="{Binding SelectedLimit}" Margin="0,0,22,0" />
+                    <TextBlock Text="Effective target (94%): " FontWeight="SemiBold" /><TextBlock Text="{Binding EffectiveTarget}" />
+                </WrapPanel>
+                <WrapPanel Grid.Row="1" Margin="0,6,0,0">
+                    <TextBlock Text="Resolution: " FontWeight="SemiBold" /><TextBlock Text="{Binding PlannedResolution}" Margin="0,0,22,0" />
+                    <TextBlock Text="Frame rate: " FontWeight="SemiBold" /><TextBlock Text="{Binding PlannedFrameRate}" Margin="0,0,22,0" />
+                    <TextBlock Text="Video: " FontWeight="SemiBold" /><TextBlock Text="{Binding PlannedVideoBitRate}" Margin="0,0,22,0" />
+                    <TextBlock Text="Audio: " FontWeight="SemiBold" /><TextBlock Text="{Binding PlannedAudioBitRate}" Margin="0,0,22,0" />
+                    <TextBlock Text="Estimated size: " FontWeight="SemiBold" /><TextBlock Text="{Binding EstimatedOutputSize}" />
+                </WrapPanel>
+                <TextBlock Grid.Row="2" Text="{Binding Explanation}" TextWrapping="Wrap" Margin="0,7,0,0" />
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" BorderBrush="#DDD" BorderThickness="1" Padding="10" Margin="0,10,0,0">
+            <Expander Header="Technical log / details" IsExpanded="False">
+                <TextBox Text="{Binding Details}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto" MinHeight="100" MaxHeight="220" />
+            </Expander>
+        </Border>
+
+        <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="{Binding OverallStatus}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <ProgressBar Grid.Row="1" Minimum="0" Maximum="100" Value="{Binding CurrentPercentage}" Height="18" Margin="0,6" />
+            <WrapPanel Grid.Row="2">
+                <TextBlock Text="Current: " FontWeight="SemiBold" /><TextBlock Text="{Binding CurrentFilename}" Margin="0,0,16,0" />
+                <TextBlock Text="Progress: " FontWeight="SemiBold" /><TextBlock Text="{Binding CurrentPercentage, StringFormat={}{0:0.0}%}" Margin="0,0,16,0" />
+                <TextBlock Text="Speed: " FontWeight="SemiBold" /><TextBlock Text="{Binding CurrentSpeed}" Margin="0,0,16,0" />
+                <TextBlock Text="Elapsed: " FontWeight="SemiBold" /><TextBlock Text="{Binding CurrentElapsed}" Margin="0,0,16,0" />
+                <TextBlock Text="ETA: " FontWeight="SemiBold" /><TextBlock Text="{Binding CurrentEta}" Margin="0,0,16,0" />
+                <TextBlock Text="Original: " FontWeight="SemiBold" /><TextBlock Text="{Binding CurrentOriginalSize}" Margin="0,0,16,0" />
+                <TextBlock Text="Actual output: " FontWeight="SemiBold" /><TextBlock Text="{Binding CurrentOutputSize}" />
+            </WrapPanel>
+        </Grid>
+
+        <DataGrid x:Name="QueueGrid" ItemsSource="{Binding Jobs}" SelectedItem="{Binding SelectedJob}" AutoGenerateColumns="False"
+                  IsReadOnly="True" CanUserAddRows="False" SelectionMode="Extended" SelectionUnit="FullRow"
+                  SelectionChanged="QueueGrid_SelectionChanged" PreviewKeyDown="QueueGrid_PreviewKeyDown"
+                  HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Filename" Binding="{Binding Filename}" Width="2*" />
+                <DataGridTextColumn Header="Source" Binding="{Binding Resolution}" Width="100" />
+                <DataGridTextColumn Header="Duration" Binding="{Binding Duration}" Width="75" />
+                <DataGridTextColumn Header="Original" Binding="{Binding OriginalSize}" Width="95" />
+                <DataGridTextColumn Header="Target" Binding="{Binding UploadTarget}" Width="150" />
+                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="135" />
+                <DataGridTextColumn Header="Planned" Binding="{Binding PlannedResolution}" Width="100" />
+                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="85" />
+                <DataGridTextColumn Header="Progress" Binding="{Binding Progress}" Width="75" />
+                <DataGridTextColumn Header="Actual size" Binding="{Binding OutputSize}" Width="95" />
+                <DataGridTextColumn Header="Result" Binding="{Binding ResultMessage}" Width="3*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

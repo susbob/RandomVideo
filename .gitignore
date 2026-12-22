@@ -1,0 +1,3 @@
+# Each project's local state (video list, history, settings, browser profile) stays on your PC.
+.local/
+RandomVideo/config.json

@@ -1,0 +1,106 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RandomVideo</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main id="player" aria-label="RandomVideo player">
+  <video id="video" playsinline preload="auto" aria-label="Video"></video>
+  <header class="title-overlay chrome"><div class="brand">↝ &nbsp; RANDOMVIDEO</div><h1 id="video-name">Something good is next.</h1><p id="video-folder">Your collection. A different pick every time.</p></header>
+  <div id="error" class="error" role="alert" hidden></div>
+  <div id="conversion-status" class="conversion-status" role="status" hidden>Converting…</div>
+  <section id="screen" class="screen" aria-label="Playback status"><div class="screen-card">
+    <div class="screen-mark" aria-hidden="true">↝</div>
+    <p class="eyebrow" id="screen-kicker">YOUR PERSONAL CINEMA</p>
+    <h2 id="screen-title">Leave the picking to chance.</h2>
+    <p id="screen-detail">Loading your video collection…</p>
+    <button id="screen-play" class="primary" type="button" disabled>▶ &nbsp; <span>Play random video</span></button>
+    <button id="start-auto" class="auto-button" type="button" aria-pressed="false" disabled><span class="switch" aria-hidden="true"></span>Auto <span class="auto-value">off</span></button>
+    <p class="screen-hint">Turn on Auto to keep the next video coming.</p>
+  </div></section>
+  <div id="toast" class="toast" role="status" hidden><span id="toast-text"></span><button id="toast-open" type="button">Open in default player</button><button id="toast-close" class="icon-button" type="button" aria-label="Dismiss notification">×</button></div>
+  <footer id="controls" class="controls chrome" aria-label="Playback controls">
+    <div id="clip-bar" class="clip-bar" aria-label="Clip" hidden>
+      <div class="clip-main">
+        <div class="clip-summary"><span class="clip-badge">✂ CLIP</span><button id="clip-text" class="clip-time" type="button" title="Play the clip from its start">0:00 – 0:30</button><span id="clip-length" class="clip-length"></span></div>
+        <div class="clip-buttons">
+          <button id="clip-preview" class="text-button" type="button" title="Play the clip again from its start">↺ Replay</button>
+          <div class="size-toggle" role="group" aria-label="Discord upload limit"><button type="button" data-limit="10" title="Discord Free">10 MB</button><button type="button" data-limit="50" title="Discord Nitro Basic">50 MB</button><button type="button" data-limit="500" title="Discord Nitro">500 MB</button><button type="button" data-limit="0" title="No compression: the clip is cut straight out of the video, not re-encoded (it starts at the keyframe at or before the start). A video Discord can&#39;t play as it is (not H.264 + AAC) is re-encoded at high quality instead. There is no size limit.">Original</button></div>
+          <button id="clip-share" class="primary compact" type="button">Copy clip for Discord</button>
+          <button id="clip-close" class="icon-button" type="button" title="Close clip (Esc)" aria-label="Close clip">×</button>
+        </div>
+      </div>
+      <p id="clip-hint" class="clip-hint">The clip plays on a loop. Drag the two handles on the seek bar to trim it; I and O set them where the video is now.</p>
+      <div id="clip-status" class="clip-status" role="status" hidden><p id="clip-status-text"></p><div class="progress"><div id="clip-fill"></div></div><a id="clip-link" class="export-link" href="#" title="Open the export" hidden></a><div class="share-actions"><button id="clip-cancel" class="text-button" type="button">Cancel</button><button id="clip-copy" class="text-button" type="button">Copy again</button><button id="clip-reveal" class="text-button" type="button">Show in folder</button><button id="clip-path" class="text-button" type="button">Copy file path</button></div></div>
+    </div>
+    <div class="seek-row"><span id="elapsed" class="time">0:00</span><div class="seek-track"><div id="seek-range" class="seek-range" hidden></div><div id="clip-start-handle" class="clip-handle" role="slider" tabindex="0" aria-label="Clip start" hidden><span></span></div><div id="clip-end-handle" class="clip-handle" role="slider" tabindex="0" aria-label="Clip end" hidden><span></span></div><input id="seek" type="range" min="0" max="1" value="0" step="any" aria-label="Seek" disabled></div><span id="duration" class="time">0:00</span></div>
+    <div class="control-row">
+      <div class="control-group transport">
+        <button id="previous" class="icon-button" type="button" title="Previous video (P)" aria-label="Previous video" disabled data-icon="previous"></button>
+        <button id="play-pause" class="icon-button play-button" type="button" title="Play / pause (Space or K)" aria-label="Play" disabled data-icon="play"></button>
+        <button id="next" class="icon-button" type="button" title="Next video (N)" aria-label="Next video" disabled data-icon="next"></button>
+      </div>
+      <div class="control-group volume-group"><button id="mute" class="icon-button" type="button" title="Mute (M)" aria-label="Mute" data-icon="volume"></button><input id="volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"></div>
+      <div class="control-spacer"></div>
+      <button id="auto" class="auto-button" type="button" title="Toggle continuous playback (A)" aria-pressed="false" disabled><span class="switch" aria-hidden="true"></span>Auto <span class="auto-value">off</span></button>
+      <div class="control-divider"></div>
+      <button id="favorite" class="icon-button favorite-button" type="button" title="Favorite: it can come up again this session (S)" aria-label="Add to favorites" aria-pressed="false" disabled data-icon="star"></button>
+      <button id="clip" class="icon-button clip-button" type="button" title="Clip a part to share (C)" aria-label="Clip a part to share" aria-pressed="false" disabled data-icon="clip"></button>
+      <button id="share" class="icon-button share-button" type="button" title="Share to Discord (D)" aria-label="Share to Discord" aria-haspopup="dialog" aria-expanded="false" aria-controls="share-panel" disabled data-icon="share"></button>
+      <button id="open-external" class="icon-button" type="button" title="Open in default player" aria-label="Open in default player" disabled data-icon="external"></button>
+      <button id="reveal" class="icon-button" type="button" title="Show in folder" aria-label="Show in folder" disabled data-icon="folder"></button>
+      <button id="library-toggle" class="icon-button" type="button" title="Library (L)" aria-label="Open library" aria-expanded="false" aria-controls="library" data-icon="library"></button>
+      <button id="fullscreen" class="icon-button" type="button" title="Fullscreen (F)" aria-label="Enter fullscreen" data-icon="fullscreen"></button>
+    </div>
+    <div class="control-caption"><span id="collection-label">LOCAL VIDEO PLAYER</span><span>SPACE pause <b>·</b> N next <b>·</b> S favorite <b>·</b> D share <b>·</b> C clip <b>·</b> L library</span></div>
+  </footer>
+  <section id="share-panel" class="share-panel" role="dialog" aria-labelledby="share-title" hidden>
+    <div class="share-head"><h3 id="share-title">Share to Discord</h3><button id="share-close" class="icon-button" type="button" aria-label="Close">×</button></div>
+    <p id="share-name" class="share-name"></p>
+    <p class="muted share-hint">Shares the whole video. Pick your upload limit: a copy that fits is saved and put on the clipboard: paste it into Discord with Ctrl+V.</p>
+    <div class="share-sizes" role="group" aria-label="Upload limit">
+      <button type="button" data-limit="10">10 MB<small>Free</small></button>
+      <button type="button" data-limit="50">50 MB<small>Nitro Basic</small></button>
+      <button type="button" data-limit="500">500 MB<small>Nitro</small></button>
+    </div>
+    <div id="share-status" class="share-status" role="status" hidden>
+      <p id="share-text"></p>
+      <div class="progress"><div id="share-fill"></div></div>
+      <a id="share-link" class="export-link" href="#" title="Open the export" hidden></a>
+      <div class="share-actions"><button id="share-cancel" class="text-button" type="button">Cancel</button><button id="share-copy" class="text-button" type="button">Copy again</button><button id="share-reveal" class="text-button" type="button">Show in folder</button><button id="share-path" class="text-button" type="button">Copy file path</button></div>
+    </div>
+    <p id="share-unavailable" class="muted" hidden></p>
+    <button id="share-clip" class="secondary share-clip" type="button">✂ Share just a part instead (C)</button>
+  </section>
+  <div id="panel-shade" class="panel-shade" hidden></div>
+  <aside id="library" class="library" aria-labelledby="library-title" hidden>
+    <div class="library-header"><div><p class="eyebrow">YOUR COLLECTION</p><h2 id="library-title">Library</h2></div><button id="library-close" class="icon-button" type="button" aria-label="Close library">×</button></div>
+    <div class="library-content">
+      <section><div class="section-heading"><h3>No-repeat round</h3><button id="reset" class="text-button" type="button">Start a new round</button></div><p id="progress-label" class="muted">Loading…</p><div class="progress" role="progressbar" aria-label="Videos played this round" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div></section>
+      <section id="unplayable" class="unsupported" hidden><p id="unplayable-label"></p><button id="retry-unplayable" class="text-button" type="button">Try them again</button></section>
+      <section><h3>Watched in this window</h3><p id="no-session" class="muted">Videos you watch appear here, newest first. Click one to go back to it.</p><ul id="session-list" class="item-list"></ul><p id="session-label" class="muted" hidden></p></section>
+      <section><h3>Favorites</h3><p id="no-favorites" class="muted">Star a video (S) to keep it. Favorites can come up again in the same session.</p><ul id="favorites" class="item-list"></ul></section>
+      <section><div class="section-heading"><h3>Discord exports</h3><button id="open-exports" class="text-button" type="button">Open exports folder</button></div><p id="no-exports" class="muted">Videos and clips you share appear here, ready to copy again.</p><ul id="exports" class="item-list"></ul></section>
+      <section><h3>Recently played</h3><p id="no-recent" class="muted">Your recent videos will appear here.</p><ul id="recent" class="item-list"></ul></section>
+      <section><h3>Where to look</h3><label class="field-label" for="scope">Search location</label><select id="scope"><option value="computer">Whole computer</option><option value="folders">Only these folders</option></select>
+        <label class="checkbox"><input id="include-apps" type="checkbox"> Include videos inside games and programs (cutscenes, trailers)</label>
+        <p id="scan-status" class="muted" role="status"></p><button id="rescan" class="text-button" type="button">Rescan</button>
+        <p id="default-note" class="muted" hidden>Using your Videos folder</p><ul id="folders" class="item-list"></ul><div id="folder-controls"><button id="pick-folder" class="secondary" type="button">+ Add folder…</button>
+        <form id="folder-form"><label for="folder-path">Or paste a folder path</label><div class="input-row"><input id="folder-path" type="text" placeholder="Folder path" autocomplete="off"><button type="submit">Add</button></div></form>
+        <label class="checkbox"><input id="recursive" type="checkbox"> Include subfolders</label>
+        </div>
+      </section>
+      <section><h3>Skip these folders</h3><ul id="excludes" class="item-list"></ul><button id="pick-exclude" class="secondary" type="button">+ Add folder…</button>
+        <form id="exclude-form"><label for="exclude-path">Or paste a folder path</label><div class="input-row"><input id="exclude-path" type="text" placeholder="Folder path" autocomplete="off"><button type="submit">Add</button></div></form>
+      </section>
+      <p id="converter-note" class="muted" hidden>FFmpeg not found: only formats Edge plays natively will work.</p>
+      <p class="library-note">Videos play directly from your computer. Nothing is uploaded.</p>
+    </div>
+  </aside>
+</main>
+</body>
+</html>

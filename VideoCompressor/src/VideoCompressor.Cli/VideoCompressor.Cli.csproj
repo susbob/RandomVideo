@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VideoCompressor.Core\VideoCompressor.Core.csproj" />
+    <ProjectReference Include="..\VideoCompressor.Infrastructure\VideoCompressor.Infrastructure.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.0" />
+    <InternalsVisibleTo Include="VideoCompressor.Core.Tests" />
+  </ItemGroup>
+</Project>

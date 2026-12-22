@@ -1,0 +1,14 @@
+{
+  "scope": "computer",
+  "exclude": [
+    "D:\\Work"
+  ],
+  "includeApps": false,
+  "folders": [
+    "C:\\Users\\YourName\\Videos",
+    "D:\\Movies"
+  ],
+  "recursive": true,
+  "auto": true,
+  "ffmpeg": "C:\\Tools\\ffmpeg\\bin"
+}
